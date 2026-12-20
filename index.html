@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>名片聯絡簿</title>
+  <style>
+    :root { --ink:#183247; --muted:#647987; --line:#d9e4e9; --paper:#fff; --bg:#f4f8f8; --teal:#087e7b; --teal-deep:#066763; --soft:#e8f6f4; --warn:#9a6406; --warn-bg:#fff6df; --shadow:0 10px 30px rgba(25,58,70,.07); }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:"Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif; font-size:16px; line-height:1.55; }
+    button,input,select,textarea { font:inherit; }
+    button { cursor:pointer; }
+    .wrap { width:min(1240px,calc(100% - 36px)); margin:0 auto; }
+    .hero { background:linear-gradient(122deg,#123d52,#176762 72%,#1b8576); color:white; padding:42px 0 36px; }
+    .hero-top { display:flex; justify-content:space-between; align-items:flex-start; gap:24px; }
+    .eyebrow { margin:0 0 7px; font-size:13px; font-weight:700; letter-spacing:.12em; color:#bbebe2; }
+    h1 { margin:0; font-size:clamp(29px,4vw,44px); letter-spacing:.02em; line-height:1.2; }
+    .lead { margin:12px 0 0; color:#d8f0ec; max-width:590px; }
+    .hero-count { flex:0 0 auto; min-width:124px; text-align:center; border:1px solid rgba(255,255,255,.35); border-radius:17px; padding:15px 20px; background:rgba(255,255,255,.1); }
+    .hero-count strong { display:block; font-size:31px; line-height:1.1; }
+    .hero-count span { font-size:13px; color:#d8f0ec; }
+    main { padding:24px 0 70px; }
+    .notice { background:var(--soft); border:1px solid #cae7e2; border-radius:12px; color:#2a625d; padding:12px 16px; margin-bottom:18px; font-size:14px; }
+    .panel { background:var(--paper); border:1px solid var(--line); box-shadow:var(--shadow); border-radius:18px; padding:20px; }
+    .toolbar { display:grid; grid-template-columns:minmax(240px,1fr) 210px 190px; gap:12px; align-items:end; }
+    label.field { display:grid; gap:6px; font-size:13px; font-weight:700; color:#47616f; }
+    input[type="search"],input[type="text"],input[type="email"],select,textarea { width:100%; border:1px solid #bed0d8; border-radius:10px; background:white; color:var(--ink); outline:none; padding:10px 12px; min-height:44px; }
+    input:focus,select:focus,textarea:focus { border-color:var(--teal); box-shadow:0 0 0 3px rgba(8,126,123,.12); }
+    textarea { resize:vertical; min-height:76px; }
+    .actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:16px; }
+    .btn { border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); padding:9px 14px; min-height:40px; font-weight:700; transition:background .15s,border-color .15s,transform .15s; }
+    .btn:hover { background:#edf5f5; border-color:#a9cbca; }
+    .btn:active { transform:translateY(1px); }
+    .btn-primary { background:var(--teal); border-color:var(--teal); color:#fff; }
+    .btn-primary:hover { background:var(--teal-deep); border-color:var(--teal-deep); }
+    .btn-danger { color:#a23b3b; }
+    .btn-small { padding:5px 10px; min-height:32px; font-size:13px; }
+    .results { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:25px 2px 13px; }
+    .results h2 { font-size:20px; margin:0; }
+    .results p { margin:0; color:var(--muted); font-size:14px; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .card { background:#fff; border:1px solid var(--line); box-shadow:var(--shadow); border-radius:16px; padding:18px; min-width:0; }
+    .card-head { display:flex; justify-content:space-between; gap:14px; align-items:flex-start; }
+    .card-name { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:0; font-size:22px; line-height:1.3; }
+    .index { font-size:12px; color:#467078; background:#eaf4f3; border-radius:6px; padding:2px 7px; font-weight:700; }
+    .company { margin:7px 0 0; color:var(--teal-deep); font-weight:700; overflow-wrap:anywhere; }
+    .title { margin:3px 0 0; color:var(--muted); font-size:14px; }
+    .note-pill { background:var(--warn-bg); color:var(--warn); padding:4px 8px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap; }
+    .contact-lines { display:grid; gap:9px; margin:17px 0 14px; }
+    .info-line { display:grid; grid-template-columns:48px 1fr; gap:8px; align-items:start; min-width:0; }
+    .info-line dt { color:var(--muted); font-size:13px; padding-top:2px; }
+    .info-line dd { margin:0; overflow-wrap:anywhere; white-space:pre-wrap; }
+    a { color:#086a82; text-decoration-thickness:1px; text-underline-offset:2px; }
+    a:hover { color:#04485a; }
+    .muted { color:#9aaab2; }
+    details { border-top:1px solid #e5edef; padding-top:10px; }
+    details summary { cursor:pointer; color:var(--teal-deep); font-size:14px; font-weight:700; }
+    details[open] summary { margin-bottom:10px; }
+    .extra { display:grid; gap:9px; }
+    .card-actions { display:flex; gap:7px; margin-top:13px; }
+    .empty { background:#fff; border:1px dashed #b8cdd2; border-radius:15px; padding:36px 24px; text-align:center; color:var(--muted); grid-column:1/-1; }
+    .empty strong { display:block; color:var(--ink); font-size:19px; margin-bottom:5px; }
+    .empty button { margin-top:12px; }
+    dialog { width:min(620px,calc(100% - 30px)); max-height:min(90vh,900px); border:0; border-radius:19px; padding:0; box-shadow:0 30px 90px rgba(12,40,49,.3); }
+    dialog::backdrop { background:rgba(8,35,44,.55); }
+    .dialog-inner { padding:22px; }
+    .dialog-top { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+    .dialog-top h2 { margin:0; font-size:23px; }
+    .icon-btn { border:0; background:transparent; font-size:24px; line-height:1; padding:5px 9px; color:var(--muted); }
+    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .full { grid-column:1/-1; }
+    .dialog-actions { display:flex; justify-content:flex-end; gap:9px; margin-top:18px; }
+    .form-tip { font-size:13px; color:var(--muted); margin:7px 0 0; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    @media (max-width:830px) { .toolbar { grid-template-columns:1fr 1fr; } .search-field { grid-column:1/-1; } .grid { grid-template-columns:1fr; } }
+    @media (max-width:560px) { .wrap { width:min(100% - 24px,1240px); } .hero { padding:30px 0; } .hero-count { min-width:94px; padding:11px; } .hero-count strong { font-size:25px; } .toolbar,.form-grid { grid-template-columns:1fr; } .search-field,.full { grid-column:auto; } .panel { padding:15px; } .results { align-items:flex-start; flex-direction:column; } .card { padding:16px; } .dialog-inner { padding:17px; } }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap hero-top">
+      <div>
+        <p class="eyebrow">線上名片聯絡簿</p>
+        <h1>名片聯絡簿</h1>
+        <p class="lead">想找人、公司或電話，直接輸入關鍵字。點開名片可看完整資料，也能自行新增或修改。</p>
+      </div>
+      <div class="hero-count" aria-label="聯絡人總數"><strong id="totalCount">24</strong><span>筆聯絡資料</span></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="notice">名片資料公開供查找。新增或修改只保留在您目前使用的瀏覽器，不會同步到其他人或更新網站原始資料。要換裝置使用，請先下載 JSON 備份，再於另一台裝置匯入。</div>
+    <section class="panel" aria-label="查找與管理">
+      <div class="toolbar">
+        <label class="field search-field">搜尋姓名、公司、電話或其他資料<input id="search" type="search" placeholder="例如：建築師、王玉麟、0933" autocomplete="off"></label>
+        <label class="field">資料篩選<select id="filter"><option value="all">全部名片</option><option value="handwritten">有手寫備註</option><option value="confirm">有待確認文字</option><option value="incomplete">缺少姓名或聯絡方式</option></select></label>
+        <label class="field">排序方式<select id="sort"><option value="original">原始項次</option><option value="name">姓名</option><option value="company">公司名稱</option></select></label>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="addBtn" type="button">＋ 新增名片</button>
+        <button class="btn" id="csvBtn" type="button">匯出 CSV</button>
+        <button class="btn" id="backupBtn" type="button">下載 JSON 備份</button>
+        <button class="btn" id="importBtn" type="button">匯入 JSON 備份</button>
+        <button class="btn" id="resetBtn" type="button">還原 Excel 初始資料</button>
+        <input id="importFile" class="sr-only" type="file" accept=".json,application/json">
+      </div>
+    </section>
+    <div class="results"><h2>聯絡資料</h2><p id="resultText" role="status" aria-live="polite"></p></div>
+    <section class="grid" id="cards" aria-label="名片清單"></section>
+  </main>
+
+  <dialog id="editDialog" aria-labelledby="dialogTitle">
+    <form id="cardForm" class="dialog-inner">
+      <div class="dialog-top"><h2 id="dialogTitle">新增名片</h2><button class="icon-btn" id="closeDialog" type="button" aria-label="關閉">×</button></div>
+      <div class="form-grid">
+        <label class="field">姓名<input name="姓名" type="text" autocomplete="name"></label>
+        <label class="field">公司名稱<input name="公司名稱" type="text" autocomplete="organization"></label>
+        <label class="field full">職稱<input name="職稱" type="text" autocomplete="organization-title"></label>
+        <label class="field">電話<input name="電話" type="text" inputmode="tel"></label>
+        <label class="field">手機<input name="手機" type="text" inputmode="tel"></label>
+        <label class="field">傳真<input name="傳真" type="text" inputmode="tel"></label>
+        <label class="field full">公司地址<input name="公司地址" type="text"></label>
+        <label class="field full">e-mail<input name="e-mail" type="text" inputmode="email"></label>
+        <label class="field full">備註<textarea name="備註"></textarea></label>
+      </div>
+      <p class="form-tip">姓名或公司名稱至少填寫一項。電話、手機等號碼會照原樣保存。</p>
+      <div class="dialog-actions"><button class="btn" id="cancelDialog" type="button">取消</button><button class="btn btn-primary" type="submit">儲存</button></div>
+    </form>
+  </dialog>
+
+  <script id="seed-data" type="application/json">[{"項次":1,"姓名":"陳紀妍","公司名稱":"南山人壽保險股份有限公司","職稱":"業務主任／竹中通訊處","電話":"03-5311107","手機":"0925-158-568","傳真":"03-5311436","公司地址":"30054 新竹市東大路二段110號5樓之2","e-mail":"don789g@yahoo.com.tw","備註":"手寫：昆山、其餘字跡不清"},{"項次":2,"姓名":"吳文忠","公司名稱":"台灣自來水公司","職稱":"副處長／第二區管理處","電話":"03-464-3131 轉 202","手機":"0912-223257","傳真":"03-464-3135","公司地址":"324 桃園市平鎮區水廠路150號","e-mail":"h485@mail.water.gov.tw","備註":"姓名旁印有「育丞」"},{"項次":3,"姓名":"謝欣雄","公司名稱":"KoMiCo Technology Taiwan Ltd.","職稱":"資深廠務經理／管理部","電話":"03-597-2988 分機123","手機":"0933-976-646","傳真":"03-597-2188","公司地址":"303 新竹縣湖口鄉實踐路14號","e-mail":"Jason.Hsieh@komico.com","備註":""},{"項次":4,"姓名":"龔榮堂","公司名稱":"國立體育大學","職稱":"體育長","電話":"03-3283201 分機5005","手機":"0921-336730","傳真":"03-397-2904","公司地址":"333325 桃園市龜山區文化一路250號","e-mail":"kung@ntsu.edu.tw","備註":""},{"項次":5,"姓名":"","公司名稱":"九福建築師事務所","職稱":"","電話":"05-5328108","手機":"","傳真":"05-5321108","公司地址":"雲林縣斗六市成功路569號","e-mail":"joefu.archi@gmail.com","備註":"僅有名片背面，未見姓名；統編38913272"},{"項次":6,"姓名":"江堅龍","公司名稱":"江堅龍建築師事務所","職稱":"","電話":"02-8797-3567 分機2539","手機":"","傳真":"02-8797-3276","公司地址":"台北市內湖區陽光街323號1樓","e-mail":"clc25@ceci.com.tw","備註":""},{"項次":7,"姓名":"蔡仁毅","公司名稱":"福建金門馬祖地區建築師公會／蔡仁毅建築師事務所","職稱":"鑑定委員會主任委員／事務所負責人","電話":"公會：082-328712；事務所：02-2345-8707","手機":"0937-911-858","傳真":"公會：082-328713；事務所：02-2345-8707","公司地址":"公會：89350 金門縣金城鎮民權路226巷4弄22號4樓；事務所：110 台北市信義區和平東路3段323號7樓","e-mail":"jybear.tsai@msa.hinet.net","備註":""},{"項次":8,"姓名":"俞翰蒼","公司名稱":"詮力實業股份有限公司","職稱":"一級專員","電話":"02-2726-8558","手機":"0972-061-551","傳真":"02-2726-8158","公司地址":"110 台北市信義區松德路161號11樓之1","e-mail":"ji394su3@chuanli.com.tw","備註":"手寫：疑似「楊國隆友」，待確認"},{"項次":9,"姓名":"鄭子傑","公司名稱":"傳真機構／傳真實業","職稱":"副總經理","電話":"+886-2-2777-1288","手機":"+886-931-393-717","傳真":"+886-2-2777-1211","公司地址":"台北市市民大道四段100號15樓","e-mail":"chengtzochien@gmail.com","備註":"手寫：疑似「楊國隆朋友」，待確認"},{"項次":10,"姓名":"蕭文元","公司名稱":"升銓鋼鋁有限公司","職稱":"","電話":"個人：03-346-3909；公司：03-375-0689","手機":"0937-181-686","傳真":"03-374-2668","公司地址":"公司：桃園市中埔六街18-1號5樓；工廠：八德市大強里後壁厝2鄰26號","e-mail":"hsiao.wenyuan@msa.hinet.net","備註":"手寫：中央大學"},{"項次":11,"姓名":"陳凱炫","公司名稱":"住商不動產羅東轉運站加盟店／日旺不動產有限公司","職稱":"業務經理","電話":"03-954-3000","手機":"0920-727-623","傳真":"03-955-9236","公司地址":"265 宜蘭縣羅東鎮光榮路327號","e-mail":"yc.rw@msa.hinet.net","備註":""},{"項次":12,"姓名":"吳政隆","公司名稱":"吳政隆建築師事務所／共工空間設計工作室","職稱":"主持建築師","電話":"07-2230283","手機":"0928-799113","傳真":"07-2230621","公司地址":"802 高雄市苓雅區中正二路18號7樓A室","e-mail":"com.blder@gmail.com","備註":""},{"項次":13,"姓名":"鄭宇文","公司名稱":"玉山銀行","職稱":"資深專員／永安分行","電話":"02-8921-1313 轉 207","手機":"0939-060460","傳真":"02-3233-0313","公司地址":"23447 新北市永和區中和路445號","e-mail":"lover820621-17763@esunbank.com.tw","備註":""},{"項次":14,"姓名":"蘇思君","公司名稱":"Gala Hotel","職稱":"副總經理","電話":"+886-2-2541-5511","手機":"+886-937-090-280","傳真":"+886-2-2551-3808","公司地址":"104 台北市中山區松江路186號","e-mail":"elvin@galahotel.com","備註":""},{"項次":15,"姓名":"吳昱寬","公司名稱":"和光接物環境設計有限公司／黃介二建築師事務所","職稱":"專案設計師","電話":"06-213-1337","手機":"0963-682-938","傳真":"06-213-1336","公司地址":"700 台南市中西區開山路235巷19號","e-mail":"jeffry861012@gmail.com","備註":""},{"項次":16,"姓名":"蘇俊在","公司名稱":"蘇俊在建築師事務所","職稱":"建築師","電話":"","手機":"0929-123508","傳真":"","公司地址":"811 高雄市楠梓區瑞屏路30巷7-8號","e-mail":"in.archi@hotmail.com","備註":""},{"項次":17,"姓名":"李佳和","公司名稱":"住商不動產羅東轉運站加盟店／日旺不動產有限公司","職稱":"","電話":"03-954-3000","手機":"0988-071-256","傳真":"03-955-9236","公司地址":"265 宜蘭縣羅東鎮光榮路327號","e-mail":"dulcineanike@gmail.com","備註":""},{"項次":18,"姓名":"林忠慶","公司名稱":"林忠慶建築師事務所／WINCAD","職稱":"建築師","電話":"02-8259-6640","手機":"0935-875648","傳真":"02-8259-6642","公司地址":"新北市板橋區漢生西路89巷39號","e-mail":"wincad777@gmail.com","備註":""},{"項次":19,"姓名":"鍾維","公司名稱":"社團法人新北市水土保持技師公會","職稱":"理事","電話":"02-8258-1918；02-2253-8151；02-2254-4483","手機":"0932-285569","傳真":"02-8257-1900","公司地址":"220441 新北市板橋區雙十路二段143號4樓","e-mail":"ntswcpea@gmail.com","備註":"手寫：疑似「高鈞友」，待確認"},{"項次":20,"姓名":"許淑鈴","公司名稱":"新竹市室內設計裝修商業同業公會／國藝室內裝修有限公司","職稱":"常務理事","電話":"公會：03-5438123；公司：03-6686089","手機":"0911-257311","傳真":"公會：03-5311662；公司：03-5670330","公司地址":"公會：新竹市東區鐵道路一段45號2樓；公司：新竹市高翠路277巷4弄12-1號","e-mail":"s0911257311@gmail.com","備註":"手寫：2026、春酒"},{"項次":21,"姓名":"楊柏森","公司名稱":"中國製釉股份有限公司","職稱":"總經理特助","電話":"+886-3-5824128 分機526","手機":"+886-968-300638","傳真":"+886-3-5820543","公司地址":"31061 新竹縣竹東鎮中興路四段136號","e-mail":"01227@mail.china-glaze.com.tw","備註":"手寫：疑似「高鈞友」，待確認"},{"項次":22,"姓名":"林駿豐","公司名稱":"豐碩工程顧問有限公司","職稱":"結構・土木・大地技師／高層及特殊結構審查委員","電話":"02-2828-6191","手機":"0966-095518","傳真":"02-2821-7190","公司地址":"台北市北投區石牌路一段166巷92號","e-mail":"fiancee@ms12.hinet.net","備註":"手寫：外賓"},{"項次":23,"姓名":"陳暉欽","公司名稱":"台北市土木技師公會","職稱":"結構審查委員會副主任委員","電話":"公會：02-2745-5168；連絡處：02-7743-8642","手機":"0933-170-378","傳真":"公會：02-2745-8999；連絡處：02-7743-8700","公司地址":"公會：105 台北市東興路28號9樓；連絡處：台北市敦化南路2段65號3F","e-mail":"sogo_chin@yahoo.com.tw","備註":"手寫：外賓"},{"項次":24,"姓名":"王玉麟","公司名稱":"台灣設計聯盟","職稱":"理事長","電話":"+886-2-2701-9106","手機":"+886-953-988-868","傳真":"","公司地址":"110 台北市信義區光復南路133號南向2F S201","e-mail":"Thomas.w0007@gmail.com；taiwandesignalliance@gmail.com","備註":""}]</script>
+  <script>
+  (() => {
+    'use strict';
+    const fields = ['姓名','公司名稱','職稱','電話','手機','傳真','公司地址','e-mail','備註'];
+    const columns = ['項次', ...fields];
+    const key = 'business-card-directory-v1';
+    const seed = JSON.parse(document.getElementById('seed-data').textContent).map(c => ({...c}));
+    const $ = id => document.getElementById(id);
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const normalize = value => String(value ?? '').toLocaleLowerCase('zh-Hant').replace(/\s+/g,'');
+    const clean = card => Object.fromEntries(columns.map(col => [col, col === '項次' ? Number(card[col]) || 0 : String(card[col] ?? '').trim()]));
+    let cards;
+    try { const saved = JSON.parse(localStorage.getItem(key)); cards = Array.isArray(saved) ? saved.map(clean) : seed.map(clean); }
+    catch { cards = seed.map(clean); }
+    let editing = null;
+
+    function persist() {
+      try { localStorage.setItem(key, JSON.stringify(cards)); return true; }
+      catch { alert('瀏覽器無法儲存變更。請先下載 JSON 備份，以免資料遺失。'); return false; }
+    }
+    function line(label, value, kind) {
+      if (!value) return `<div class="info-line"><dt>${label}</dt><dd class="muted">未提供</dd></div>`;
+      let body = esc(value);
+      if (kind === 'tel') {
+        const parts = String(value).split(/[；;]/);
+        if (parts.length === 1 && /^[+()\d\s-]+$/.test(parts[0])) body = `<a href="tel:${encodeURIComponent(parts[0].replace(/[^+\d]/g,''))}">${esc(value)}</a>`;
+      }
+      if (kind === 'email') {
+        const first = String(value).split(/[；;\s]+/)[0];
+        if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(first)) body = `<a href="mailto:${encodeURIComponent(first)}">${esc(value)}</a>`;
+      }
+      return `<div class="info-line"><dt>${label}</dt><dd>${body}</dd></div>`;
+    }
+    function cardHtml(c) {
+      const note = String(c['備註'] || '');
+      return `<article class="card">
+        <div class="card-head"><div><h3 class="card-name"><span class="index">#${esc(c['項次'])}</span>${esc(c['姓名'] || '未標示姓名')}</h3><p class="company">${esc(c['公司名稱'] || '未標示公司')}</p><p class="title">${esc(c['職稱'] || '未標示職稱')}</p></div>${note.includes('手寫') ? '<span class="note-pill">有手寫備註</span>' : ''}</div>
+        <dl class="contact-lines">${line('手機',c['手機'],'tel')}${line('電話',c['電話'],'tel')}${line('e-mail',c['e-mail'],'email')}</dl>
+        <details><summary>查看傳真、地址與備註</summary><div class="extra">${line('傳真',c['傳真'],'tel')}${line('地址',c['公司地址'])}${line('備註',c['備註'])}</div></details>
+        <div class="card-actions"><button class="btn btn-small" type="button" data-action="edit" data-id="${esc(c['項次'])}">編輯</button><button class="btn btn-small btn-danger" type="button" data-action="delete" data-id="${esc(c['項次'])}">刪除</button></div>
+      </article>`;
+    }
+    function visibleCards() {
+      const q = normalize($('search').value);
+      const filter = $('filter').value;
+      const list = cards.filter(c => {
+        const matches = !q || columns.some(col => normalize(c[col]).includes(q));
+        const note = String(c['備註'] || '');
+        const filtered = filter === 'all' || (filter === 'handwritten' && note.includes('手寫')) || (filter === 'confirm' && note.includes('待確認')) || (filter === 'incomplete' && (!c['姓名'] || (!c['電話'] && !c['手機'] && !c['e-mail'])));
+        return matches && filtered;
+      });
+      const sort = $('sort').value;
+      if (sort === 'name' || sort === 'company') list.sort((a,b) => String(a[sort === 'name' ? '姓名' : '公司名稱']).localeCompare(String(b[sort === 'name' ? '姓名' : '公司名稱']),'zh-Hant') || a['項次']-b['項次']);
+      else list.sort((a,b) => a['項次']-b['項次']);
+      return list;
+    }
+    function render() {
+      const list = visibleCards();
+      $('totalCount').textContent = cards.length;
+      $('resultText').textContent = `顯示 ${list.length} 筆，共 ${cards.length} 筆`;
+      $('cards').innerHTML = list.length ? list.map(cardHtml).join('') : '<div class="empty"><strong>找不到符合的名片</strong>試試其他關鍵字，或切換為「全部名片」。<br><button class="btn" id="clearFilters" type="button">清除搜尋與篩選</button></div>';
+    }
+    function openForm(card) {
+      editing = card ? Number(card['項次']) : null;
+      $('dialogTitle').textContent = card ? '編輯名片' : '新增名片';
+      for (const field of fields) $('cardForm').elements.namedItem(field).value = card ? card[field] || '' : '';
+      $('editDialog').showModal();
+      $('cardForm').elements.namedItem('姓名').focus();
+    }
+    function download(name, content, type) {
+      const blob = new Blob([content], {type});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    $('search').addEventListener('input', render);
+    $('filter').addEventListener('change', render);
+    $('sort').addEventListener('change', render);
+    $('addBtn').addEventListener('click', () => openForm(null));
+    $('closeDialog').addEventListener('click', () => $('editDialog').close());
+    $('cancelDialog').addEventListener('click', () => $('editDialog').close());
+    $('cardForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const entry = Object.fromEntries(fields.map(field => [field, $('cardForm').elements.namedItem(field).value.trim()]));
+      if (!entry['姓名'] && !entry['公司名稱']) { alert('請至少填寫姓名或公司名稱。'); return; }
+      if (editing !== null) {
+        const i = cards.findIndex(c => c['項次'] === editing);
+        if (i < 0) return;
+        cards[i] = {...cards[i],...entry};
+      } else cards.push({'項次': Math.max(0,...cards.map(c => c['項次']))+1,...entry});
+      persist(); $('editDialog').close(); render();
+    });
+    $('cards').addEventListener('click', event => {
+      const btn = event.target.closest('button[data-action]');
+      if (!btn) {
+        if (event.target.id === 'clearFilters') { $('search').value=''; $('filter').value='all'; render(); }
+        return;
+      }
+      const id = Number(btn.dataset.id);
+      const c = cards.find(c => c['項次'] === id);
+      if (!c) return;
+      if (btn.dataset.action === 'edit') openForm(c);
+      if (btn.dataset.action === 'delete' && confirm(`確定刪除「${c['姓名'] || c['公司名稱']}」？`)) { cards = cards.filter(x => x['項次'] !== id); persist(); render(); }
+    });
+    $('csvBtn').addEventListener('click', () => {
+      const cell = value => `"${String(value ?? '').replace(/"/g,'""')}"`;
+      const csv = '\ufeff' + [columns.map(cell).join(','),...cards.map(c => columns.map(col => cell(c[col])).join(','))].join('\r\n');
+      download('名片聯絡簿.csv',csv,'text/csv;charset=utf-8');
+    });
+    $('backupBtn').addEventListener('click', () => download('名片聯絡簿_備份.json',JSON.stringify(cards,null,2),'application/json;charset=utf-8'));
+    $('importBtn').addEventListener('click', () => $('importFile').click());
+    $('importFile').addEventListener('change', async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const incoming = JSON.parse(await file.text());
+        if (!Array.isArray(incoming) || incoming.some(c => typeof c !== 'object' || c === null || !('姓名' in c) || !('公司名稱' in c))) throw new Error('檔案格式不符');
+        if (confirm(`匯入 ${incoming.length} 筆資料並取代目前清單？`)) { cards = incoming.map(clean); persist(); render(); }
+      } catch { alert('無法匯入：請選擇從本網頁下載的 JSON 備份。'); }
+      event.target.value = '';
+    });
+    $('resetBtn').addEventListener('click', () => {
+      if (!confirm('確定還原成 Excel 的 24 筆初始資料？目前修改會被取代，建議先下載備份。')) return;
+      cards = seed.map(clean); persist(); $('search').value=''; $('filter').value='all'; $('sort').value='original'; render();
+    });
+    render();
+  })();
+  </script>
+</body>
+</html>
